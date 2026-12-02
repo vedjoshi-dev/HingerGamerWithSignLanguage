@@ -1,3 +1,5 @@
+#(Group name:B14, 100464097)
+
 import math
 import random
 
@@ -36,10 +38,10 @@ class Agent:
     def __str__(self):
         return f"{self.name}, your mode is: {self.modes}"
 
-    def next_move(self, state, modes = 'alphabeta'):
-        if modes not in self.modes:
-            raise ValueError("Unknown mode:" + modes)
-        if modes == 'mcts':
+    def next_move(self, state, mode = 'alphabeta'):
+        if mode not in self.modes:
+            raise ValueError("Unknown mode:" + mode)
+        if mode == 'mcts':
             return self.mcts(state)
         best_letter, best_value = None, float('-inf')
         for letter, r, c in self.moves(state):

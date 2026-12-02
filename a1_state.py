@@ -1,4 +1,4 @@
-#(Groupnumberidk?, 100464097, everyone elses id)
+#(Group name:B14, 100464097)
 
 class State:
     size = 5
