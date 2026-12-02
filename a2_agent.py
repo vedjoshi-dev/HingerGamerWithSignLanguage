@@ -3,8 +3,6 @@
 import math
 import random
 
-
-
 from a1_state import State
 
 
@@ -46,7 +44,14 @@ class Agent:
         best_letter, best_value = None, float('-inf')
         for letter, r, c in self.moves(state):
             gain, child= self.play(state, letter, r, c)
-            value = gain + self.search (child, self.depth - 1, float('-inf'), float('inf'), False, modes == 'alphabeta')
+            value = gain + self.search(
+                child,
+                self.depth - 1,
+                float('-inf'),
+                float('inf'),
+                False,
+                mode == 'alphabeta'
+            )
             if value > best_value:
                 best_letter, best_value = letter , value
         return best_letter

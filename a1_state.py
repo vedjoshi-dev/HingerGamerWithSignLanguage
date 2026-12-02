@@ -17,6 +17,14 @@ class State:
         return out
 
     def move(self, letter):
+        if not isinstance(letter, str) or len(letter) != 1:
+            return False
+
+        letter = letter.upper()
+
+        if letter < 'A' or letter > 'Y':
+            return False
+
         position = ord(letter) - ord('A')
 
         row = position // State.size
