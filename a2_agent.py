@@ -1,21 +1,57 @@
+#(Group name:B14, 100464097)
+
+import math
+import random
+
 from a1_state import State
+
+
+class MCTSNode:
+
+    def __init__(self,state, moves, parent = None, move= None, my_turn = True, diff = 0):
+        
+        self.state = state
+        self.parent = parent
+        self.move = move 
+        self.my_turn = my_turn
+        self.diff = diff
+        self.untried = list(moves)
+        self.children = []
+        self.visits = 0
+        self.wins = 0.0
+
+    def best_child(self, c= 1.4):
+        return max(
+            self.children,
+            key= lambda n: n.wins / n.visits +
+            c * math.sqrt(math.log(self.visits) / n.visits ))
 
 class Agent:
     def __init__(self, name="B14"):
         self.name = name
-        self.modes = ['minimax', 'alphabeta']
+        self.modes = ['minimax', 'alphabeta', 'mcts']
         self.depth = 3
+        self.mcts_iterations = 450
     
     def __str__(self):
         return f"{self.name}, your mode is: {self.modes}"
 
-    def next_move(self, state, modes = 'alphabeta'):
-        if modes not in self.modes:
-            raise ValueError("Unknown mode:" + modes)
+    def next_move(self, state, mode = 'alphabeta'):
+        if mode not in self.modes:
+            raise ValueError("Unknown mode:" + mode)
+        if mode == 'mcts':
+            return self.mcts(state)
         best_letter, best_value = None, float('-inf')
         for letter, r, c in self.moves(state):
             gain, child= self.play(state, letter, r, c)
-            value = gain + self.search (child, self.depth - 1, float('-inf'), float('inf'), False, modes == 'alphabeta')
+            value = gain + self.search(
+                child,
+                self.depth - 1,
+                float('-inf'),
+                float('inf'),
+                False,
+                mode == 'alphabeta'
+            )
             if value > best_value:
                 best_letter, best_value = letter , value
         return best_letter
@@ -41,6 +77,43 @@ class Agent:
                 break
             
         return best
+
+    def mcts(self, state):
+        root_moves = self.moves(state)
+        if not root_moves:
+            return None
+        root = MCTSNode (state, root_moves)
+
+        for _ in range (self.mcts_iterations):
+            node = root 
+            while not node.untried and node.children:
+                node = node.best_child()
+
+            if node.untried:
+                letter, r,c = node.untried.pop(random.randrange(len(node.untried)))
+                gain, child_state = self.play(node.state,letter, r,c)
+                diff = node.diff + (gain if node.my_turn else -gain)
+                child = MCTSNode(child_state, self.moves(child_state), node, letter, not node.my_turn, diff)
+                node.children.append(child)
+                node = child
+            final = self.rollout(node.state, node.my_turn, node.diff)
+            result = 1 if final > 0 else 0.5 if final == 0 else 0
+            while node is not None:
+                 node.visits += 1
+                 node.wins += result if not node.my_turn else 1 - result 
+                 node = node.parent 
+
+        return max(root.children, key = lambda n: n.visits).move
+
+    def rollout(self, state, my_turn, diff):
+        while True:
+            moves = self.moves(state)
+            if not moves:
+                return diff
+            letter, r, c = random.choice(moves)
+            gain, state = self.play(state, letter, r,c)
+            diff += gain if my_turn else -gain
+            my_turn = not my_turn
 
     def moves(self, state):
         return [(chr(ord('A') + r * State.size + c), r, c)
