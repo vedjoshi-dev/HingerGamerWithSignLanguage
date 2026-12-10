@@ -11,9 +11,9 @@ from knn import kNNClassifier
 
 SEED = 42
 
-data = pd.read_csv('landmarker.csv')
-X = data.drop('label', axis=1)
-y = data['label']
+data = pd.read_csv('cleaned_dataset.csv')
+X = data.drop(['label', 'encoded_labels'], axis=1)
+y = data['encoded_labels']
 
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=SEED, stratify=y)
