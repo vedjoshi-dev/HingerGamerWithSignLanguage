@@ -58,7 +58,7 @@ for name, (model, settings) in models.items():
     with open(name.replace(" ", "_") + ".pkl", 'wb') as file:
         pickle.dump(best_model, file)
 
-    ConfusionMatrixDisplay.from_predictions(y_test, predictions)
+    ConfusionMatrixDisplay.from_predictions(y_test, predictions, display_labels=("ABCDEFGHIJKLMNOPQRSTUVWXYZ"))
     plt.title(name)
     plt.tight_layout()
     plt.savefig(name.replace(" ", "_") + "_confusion.png", dpi=150)
@@ -113,7 +113,7 @@ summary.append(("kNN", default_cv, best_cv, train_acc, test_acc))
 with open("kNN.pkl", 'wb') as file:
     pickle.dump(best_knn, file)
 
-ConfusionMatrixDisplay.from_predictions(yte, predictions)
+ConfusionMatrixDisplay.from_predictions(yte, predictions, display_labels=("ABCDEFGHIJKLMNOPQRSTUVWXYZ"))
 plt.title("kNN")
 plt.tight_layout()
 plt.savefig("kNN_confusion.png", dpi=150)
