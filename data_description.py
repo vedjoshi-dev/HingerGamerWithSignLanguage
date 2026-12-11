@@ -121,6 +121,7 @@ plt.xlabel("Gesture")
 plt.ylabel("Average Distance")
 plt.legend(title="Distance Feature")
 plt.show()
+plt.savefig("Average_Fingertip_Distance_Bar.png", dpi=150)
 
 """Feature Engineering - Additional Distance Features:
 Five additional features were created by calculating the 3D Euclidean distance between the wrist landmark and each fingertip 
@@ -139,6 +140,7 @@ plt.xlabel("Gesture Class")
 plt.ylabel("Number of Samples")
 plt.legend(title="Class Distribution Across 26 Gestures")
 plt.show()
+plt.savefig("Class_Distribution_Bar.png", dpi=150)
 
 """This bar chart shows the class distribution and how many samples are in each class. The maximum difference between classes is 5 samples.
 Although having more samples in one class means that the training model will have bias towards the class with more samples, a difference of 5 is too small to make
@@ -161,10 +163,11 @@ for item in ("wrist_thumb_distance", "wrist_middle_distance", "wrist_ring_distan
 print(outliers)
 print(len(outliers))
 
-#plt.boxplot(df_cleaned["wrist_ring_distance"], vert=False, patch_artist=True)
-#plt.title("Distribution of Wrist to Ring Finger")
-#plt.ylabel("wrist_ring_distance")
-#plt.show()
+plt.boxplot(df_cleaned["wrist_ring_distance"], vert=False, patch_artist=True)
+plt.title("Distribution of Wrist to Ring Finger")
+plt.ylabel("wrist_ring_distance")
+plt.show()
+plt.savefig("Wrist_Ring_Distance_Box.png")
 
 """The IQR method identified 100 potential outliers, in which 79 of them came from the wrist to ring finger distances. The boxplot shows that
 the outlier values where predominantly above the upper whisker. However these 67 values are legitimate variations of hand gestures rather than
