@@ -13,6 +13,11 @@ The original dataset contained:
     63 landmark coordinate features.
     1 label column identifying the gesture class.
 
+Number of rows:  1040
+Number of failed detections:  2
+Number of successful rows 1038
+Percentage of failed rows 0.19%
+
 The x and y coordinates are normalised between 0 and 1, representing positions within the image. 
 The z coordinates contain both positive and negative values because they represent relative depth rather than absolute distance. 
 Therefore, negative z values are valid observations and should not automatically be treated as outliers. The feature with the lowest standard deviation was z0 (7.559093e-07). 
