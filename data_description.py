@@ -51,7 +51,7 @@ desc_cleaned = df_cleaned.describe()
 #print(desc_cleaned.shape)
 compare_min = desc_cleaned.loc["min"] - desc.loc["min"]
 compare_mean = desc_cleaned.loc["mean"] - desc.loc["mean"]
-print(f"The min comparison is {compare_min} and the mean comparison is {compare_mean}")
+#print(f"The min comparison is {compare_min} and the mean comparison is {compare_mean}")
 
 """Removing failed detections resulted in small changes to the minimum and mean values across the landmark features. 
 The mean values changed in both positive and negative directions depending on the coordinate values. 
@@ -74,14 +74,14 @@ for axis in ("x", "y", "z"):
     }
 cleaned_value_df = pd.DataFrame(cleaned_results)
 cleaned_value_df_T = cleaned_value_df.T
-print(cleaned_value_df_T)
+#print(cleaned_value_df_T)
 
 """The largest spread was in the y axis (0.128878)
 The smallest spread was in the z axis (0.091119)
 Removing the failed detections reduced the typical spread of the x and y axis noticeably, while as z axis change was very little"""
 
 smallest = desc_cleaned.loc["std"].sort_values()
-print(smallest[:5])
+#print(smallest[:5])
 
 """The feature with the lowest standard deviation was z0 (0.000000785). 
 Its minimum and maximum values were extremely close to zero, indicating almost no variation across the samples. 
@@ -112,7 +112,7 @@ middle_mean = label_group["wrist_middle_distance"].mean()
 ring_mean = label_group["wrist_ring_distance"].mean()
 pinky_mean = label_group["wrist_pinky_distance"].mean()
 means = pd.concat([index_mean, thumb_mean, middle_mean, ring_mean, pinky_mean], axis=1)
-print(means)
+#print(means)
 
 #means.plot(kind="bar", figsize = (18, 9))
 
@@ -173,9 +173,9 @@ incorrect mediapipe detections, therefore we will retain the data with the outli
 num_vals = list(map(ord, df_cleaned["label"]))
 df_cleaned["encoded_labels"] = num_vals
 #print(df_cleaned[["label", "encoded_labels"]].head())
-print(df_cleaned.groupby("label")["encoded_labels"].first())
+#print(df_cleaned.groupby("label")["encoded_labels"].first())
 
 """We have Created a new column which contains the numerical representations of each of the labels. These are just class identifiers and have no relationship to the shape of hand gestures"""
 
 #Saving cleaned dataset 
-df_cleaned.to_csv("cleaned_dataset.csv", index=False)
+#df_cleaned.to_csv("cleaned_dataset.csv", index=False)
