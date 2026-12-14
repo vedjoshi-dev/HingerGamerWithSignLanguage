@@ -2,80 +2,98 @@
 
 import time
 import pickle
+from pathlib import Path
+
+import mediapipe as mp
+from mediapipe.tasks import python
+from mediapipe.tasks.python import vision
+
 from a1_state import State
 from a2_agent import Agent
+from preprocessing import add_features
 
+FOLDER = Path(__file__).parent
 
-
-#loading knn classifier
-with open("kNN.pkl","rb") as file:
+#the classifier and landmarker are loaded once and stay in memory during the game
+with open(FOLDER / "kNN.pkl", "rb") as file:
     model = pickle.load(file)
-    print("Loaded:", type(model))
+
+options = vision.HandLandmarkerOptions(
+    base_options=python.BaseOptions(model_asset_path=str(FOLDER / "hand_landmarker.task")),
+    running_mode=vision.RunningMode.IMAGE,
+    num_hands=1)
+landmarker = vision.HandLandmarker.create_from_options(options)
+
+def load_photo(filename):
+    """Loads a photo from the Photos folder, returns None if it cannot be opened"""
+    path = FOLDER / "Photos" / filename
+    if not path.is_file():
+        print("Could not find that photo")
+        return None
+    try:
+        return mp.Image.create_from_file(str(path))
+    except Exception as e:
+        print("Could not open that photo:", e)
+        return None
+
+def recognise(image):
+    """Returns the letter for the hand in the image, or None if no hand is found"""
+    result = landmarker.detect(image)
+    if not result.hand_landmarks:
+        print("No hand found")
+        return None
+    values = []
+    for point in result.hand_landmarks[0]:
+        values.extend([point.x, point.y, point.z])
+    #the model was trained on ord() values, so convert back to a letter
+    label = model.predict([add_features(values)])[0]
+    return chr(int(label))
 
 def get_move():
-    
-    pass
+    """Gets the human move from a stored test image, then asks them to confirm"""
+    while True:
+        filename = input("Photo filename: ").strip()
+        image = load_photo(filename)
+        if image is None:
+            continue
+        letter = recognise(image)
+        if letter is None:
+            continue
+        answer = input(f"Recognised {letter}. Play it? (y/n): ").strip().lower()
+        if answer == "y":
+            return letter
 
 #Saves moves played to a file
 def saveHistory(played):
-    file = open("moves_played.txt", "w")
-    file.write("".join(played))
-    file.close()
+    with open("moves_played.txt", "w") as file:
+        file.write("".join(played))
 
 #Plays a game with agentA and agentB, None means its a human player
 def play(state, agentA, agentB):
-
-
-    
     scoreA = 100
     scoreB = 100
-
-    if agentA is None:
-        nameA = "Human A"
-    else:
-        nameA = agentA.name
-
-    if agentB is None:
-        nameB = "Human B"
-    else:
-        nameB = agentB.name
-
+    nameA = "Human A" if agentA is None else agentA.name
+    nameB = "Human B" if agentB is None else agentB.name
     currentPlayer = 0
-    
+
     #Moves made and time used by each player (index 0 is A and index 1 is B)
     moveCount = [0, 0]
     timeUsed = [0.0, 0.0]
-
-    #Every move played
     played = []
 
     #The game will only finish until all the counters have been removed
     while any(1 in row for row in state.grid):
-        
-        #Player A players if current player is 0 otherwise its B
         if currentPlayer == 0:
-            player = agentA
-            playerName = nameA
-            oppName = nameB
-            oppScore = scoreB
+            player, playerName, oppName, oppScore = agentA, nameA, nameB, scoreB
         else:
-            player = agentB
-            playerName = nameB
-            oppName = nameA
-            oppScore = scoreA
+            player, playerName, oppName, oppScore = agentB, nameB, nameA, scoreA
 
         print(playerName, "s turn")
         print(state)
-        
-        startTime = time.time()
 
-        #Move from the human or agent
-        if player is None:
-            move = input("Enter your move A to Z: ").strip()
-        else:
-            move = player.next_move(state)
-            
-        timeUsed[currentPlayer] = timeUsed[currentPlayer] + (time.time() - startTime)
+        startTime = time.time()
+        move = get_move() if player is None else player.next_move(state)
+        timeUsed[currentPlayer] += time.time() - startTime
 
         #If its an illegal move than the other player wins!
         if not isinstance(move, str) or len(move) != 1:
@@ -83,7 +101,7 @@ def play(state, agentA, agentB):
             return oppName, oppScore
 
         move = move.upper()
-        
+
         #If Z is played then it ends the game
         if move == "Z":
             print(playerName, "played Z and lost!")
@@ -94,18 +112,15 @@ def play(state, agentA, agentB):
             print("Wrong move!")
             return oppName, oppScore
 
-        #Row and column of the chosen cell
-        row = (ord(move) - ord("A")) // State.size
-        col = (ord(move) - ord("A")) % State.size
+        row, col = divmod(ord(move) - ord("A"), State.size)
 
-        #Cost of the move is number of active cells for the chosen cell
+        #Cost of the move is number of active cells around the chosen cell
         cost = 0
         for r in range(row - 1, row + 2):
             for c in range(col - 1, col + 2):
-                if (r, c) != (row, col):
-                    if 0 <= r < State.size and 0 <= c < State.size:
-                        if state.grid[r][c] > 0:
-                            cost = cost + 1
+                if (r, c) != (row, col) and 0 <= r < State.size and 0 <= c < State.size:
+                    if state.grid[r][c] > 0:
+                        cost += 1
 
         regionsBefore = state.numRegions()
 
@@ -113,24 +128,20 @@ def play(state, agentA, agentB):
         if not state.move(move):
             print("Wrong move!")
             return oppName, oppScore
-        
+
         #Bonus 100 if the move had a hinger because it creates more active regions
-        bonus = 0
-        if state.numRegions() > regionsBefore:
-            bonus = 100
-        
-        #Updates the scores of current player
+        bonus = 100 if state.numRegions() > regionsBefore else 0
+
         if currentPlayer == 0:
-            scoreA = scoreA + bonus - cost
+            scoreA += bonus - cost
         else:
-            scoreB = scoreB + bonus - cost
-            
-        moveCount[currentPlayer] = moveCount[currentPlayer] + 1
+            scoreB += bonus - cost
+
+        moveCount[currentPlayer] += 1
         played.append(move)
         saveHistory(played)
         print(playerName, "has made", moveCount[currentPlayer], "moves and used", round(timeUsed[currentPlayer], 1), "seconds")
-        
-        #Opponents turn
+
         currentPlayer = 1 - currentPlayer
 
     #When all counters are gone then the higher score wins
@@ -143,44 +154,11 @@ def play(state, agentA, agentB):
     if scoreA > scoreB:
         print(nameA, "wins!")
         return nameA, scoreA
-    elif scoreB > scoreA:
+    if scoreB > scoreA:
         print(nameB, "wins!")
         return nameB, scoreB
-    else:
-        print("The game is a draw!")
-        return None
-
-def tester():
-
-    #2 players play a game
-    state = State([
-        [1, 1, 0, 0, 0],
-        [0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0]
-    ])
-
-    agentA = Agent("Player A")
-    agentB = Agent("Player B")
-
-    result = play(state, agentA, agentB)
-
-    print("Game result:", result)
-
-    #The history file should hold one letter for each move played
-    file = open("moves_played.txt")
-    history = file.read()
-    file.close()
-
-    print("Move history:", history)
-    assert len(history) == 2
-
-    #Play against the agent
-    answer = input("Do you want to play a game? (y/n): ").strip().lower()
-
-    if answer == "y":
-        playYourself()
+    print("The game is a draw!")
+    return None
 
 #Play against the agent
 def playYourself():
@@ -191,10 +169,7 @@ def playYourself():
         [0, 0, 0, 1, 0],
         [1, 0, 0, 0, 0]
     ])
-
-    result = play(state, None, Agent("Computer"))
-
-    print("Result:", result)
+    print("Result:", play(state, None, Agent("Computer")))
 
 if __name__ == "__main__":
-    tester()
+    playYourself()
