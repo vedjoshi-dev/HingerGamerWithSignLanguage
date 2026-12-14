@@ -53,7 +53,7 @@ class kNNClassifier:
                 distance = getManhattan(train_row, test_row)
 
             elif self.metric == "minkowski":
-                distance = getMinkowski(train_row, test_row)
+                distance = getMinkowski(train_row, test_row, self.p)
 
             distances.append((distance,label, self.p))
 
