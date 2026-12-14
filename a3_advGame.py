@@ -52,7 +52,7 @@ def recognise(image):
 def get_move():
     """Gets the human move from a stored test image, then asks them to confirm"""
     while True:
-        filename = input("Photo filename: ").strip()
+        filename = input("Photo filename (e.g. Ved/num_A/num_photo.jpg): ").strip()
         image = load_photo(filename)
         if image is None:
             continue
