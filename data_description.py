@@ -3,53 +3,52 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import numpy as np
 
+#reading the csv file created in task 5
 df = pd.read_csv("landmarker.csv")
 #print(df['label'].value_counts())
+#droping the label column and creating a feature table
 data = df.drop(['label'], axis = 1)
 features = df[data.columns]
 
 
-
-#print(len(features))
-desc = features.describe()
-#print(desc.loc["count"])
-#print(desc.shape)
+desc = features.describe() #returns count, min, max, mean etc of each feature
 
 
-results = {}
-for axis in ("x", "y", "z"):
+results = {} # dictionary to store spread and range etc
+for axis in ("x", "y", "z"): #checks if the column is either in x, y, z
     cols = []
     for col in desc.columns:
-        if col.startswith(axis):
+        if col.startswith(axis):# if it starts with either x or y or z then append it to column list
             cols.append(col)
 
-    axis_max = np.max(desc.loc["max", cols])
-    axis_min = np.min(desc.loc["min", cols])
-    axis_std = np.mean(desc.loc["std", cols])
+    axis_max = np.max(desc.loc["max", cols]) #calculate overall max
+    axis_min = np.min(desc.loc["min", cols])# overall min
+    axis_std = np.mean(desc.loc["std", cols])#overall std
     results[axis] = {
         "Overall_Max": axis_max,
         "Overall_Min": axis_min,
         "Typical_Spread": axis_std,
         "Typical_range": np.mean(desc.loc["max", cols] - desc.loc["min", cols])
     }
-value_df = pd.DataFrame(results)
+value_df = pd.DataFrame(results) # create dataframe of these results and transpose it
 value_df_T = value_df.T
 print(value_df_T)
 n_rows = len(features)
 n_failed = features.eq(0).all(axis=1).sum()
 n_perc = (n_failed / n_rows) * 100
 
+#return how many rows had failed detections
 print("Number of rows: ", n_rows)
 print("Number of failed detections: ", n_failed)
 print("Number of successful rows", n_rows - n_failed)
 print(f"Percentage of failed rows {n_perc:.2f}%")
 
-df_cleaned = df[~(features.eq(0).all(axis=1))].copy()
+df_cleaned = df[~(features.eq(0).all(axis=1))].copy() # removing the failed detections from the dataset
 features_cleaned = df[df_cleaned.columns]
 desc_cleaned = df_cleaned.describe()
 #print(desc_cleaned.loc["count"])
 #print(desc_cleaned.shape)
-compare_min = desc_cleaned.loc["min"] - desc.loc["min"]
+compare_min = desc_cleaned.loc["min"] - desc.loc["min"]# comparing before and after values for min and max to see the changes 
 compare_mean = desc_cleaned.loc["mean"] - desc.loc["mean"]
 print(f"The min comparison is {compare_min} and the mean comparison is {compare_mean}")
 
@@ -68,6 +67,7 @@ for axis in ("x", "y", "z"):
     for col in desc_cleaned.columns:
         if col.startswith(axis):
             cols.append(col)
+#calculating the distribution of the cleaned dataset
     axis_cleaned_std = np.mean(desc_cleaned.loc["std", cols])
     cleaned_results[axis] = {
         "Typical Spread": axis_cleaned_std
@@ -98,7 +98,7 @@ The feature z0 had the lowest standard deviation (7.559093e-07), indicating almo
 Removing the 19 failed detections reduced the typical spread of the x and y axes, while the z axis experienced very little change. 
 This demonstrates that failed detections influenced the statistical distribution of the landmark coordinates, 
 making the cleaned dataset more representative of successfully detected hands."""
-
+ # creating 5 distance features and calculating the mean of the values in each feature
 df_cleaned.loc[:, "wrist_index_distance"] = np.sqrt((df_cleaned["x8"] - df_cleaned["x0"]) ** 2 + (df_cleaned["y8"] - df_cleaned["y0"]) ** 2 + (df_cleaned["z8"] - df_cleaned["z0"]) ** 2)
 df_cleaned.loc[:, "wrist_thumb_distance"] = np.sqrt((df_cleaned["x4"] - df_cleaned["x0"]) ** 2 + (df_cleaned["y4"] - df_cleaned["y0"]) ** 2 + (df_cleaned["z4"] - df_cleaned["z0"]) ** 2)
 df_cleaned.loc[:, "wrist_middle_distance"] = np.sqrt((df_cleaned["x12"] - df_cleaned["x0"]) ** 2 + (df_cleaned["y12"] - df_cleaned["y0"]) ** 2 + (df_cleaned["z12"] - df_cleaned["z0"]) ** 2)
@@ -112,8 +112,9 @@ middle_mean = label_group["wrist_middle_distance"].mean()
 ring_mean = label_group["wrist_ring_distance"].mean()
 pinky_mean = label_group["wrist_pinky_distance"].mean()
 means = pd.concat([index_mean, thumb_mean, middle_mean, ring_mean, pinky_mean], axis=1)
-print(means)
+print(means) # dataframe of means
 
+#plot bar graph of results 
 means.plot(kind="bar", figsize = (18, 9))
 
 plt.title("Average Fingertip Distances by Gestures")
@@ -132,7 +133,7 @@ the five features.
 Combining these five features provides the machine learning model with additional information about hand shape and finger positions. 
 This may help distinguish between gestures more effectively than using a single distance feature."""
 
-
+#plotting bar graph of the class distribution
 values = df_cleaned["label"].value_counts()
 values.plot(kind="bar", figsize=(18, 9))
 plt.title("Class Distribution")
@@ -146,10 +147,10 @@ plt.savefig("Class_Distribution_Bar.png", dpi=150)
 Although having more samples in one class means that the training model will have bias towards the class with more samples, a difference of 5 is too small to make
 any modifications to the class distribution"""
 
-print(df_cleaned.duplicated().sum())
+print(df_cleaned.duplicated().sum()) #total of duplicates in the dataset 
 
 """This shows that every value in our datatset was unique and that there are no duplicates"""
-
+#investigating for outliers using the IQR method
 outliers = []
 for item in ("wrist_thumb_distance", "wrist_middle_distance", "wrist_ring_distance", "wrist_pinky_distance"):
     Q1 =  df_cleaned[item].quantile(0.25)
@@ -157,12 +158,13 @@ for item in ("wrist_thumb_distance", "wrist_middle_distance", "wrist_ring_distan
     IQR = Q3 - Q1
     LB = Q1 - (1.5 * IQR)
     UB = Q3 + (1.5 * IQR)
-    for value in df_cleaned[item]:
+    for value in df_cleaned[item]: # checking if the values in the feature distances are outside the IQR boundary
         if value > UB or value < LB:
             outliers.append((item, value))
 print(outliers)
 print(len(outliers))
 
+#creating a boxplot of the wrist to ring distance feature to show the outliers
 plt.boxplot(df_cleaned["wrist_ring_distance"], vert=False, patch_artist=True)
 plt.title("Distribution of Wrist to Ring Finger")
 plt.ylabel("wrist_ring_distance")
@@ -172,7 +174,7 @@ plt.savefig("Wrist_Ring_Distance_Box.png")
 """The IQR method identified 100 potential outliers, in which 79 of them came from the wrist to ring finger distances. The boxplot shows that
 the outlier values where predominantly above the upper whisker. However these 67 values are legitimate variations of hand gestures rather than
 incorrect mediapipe detections, therefore we will retain the data with the outliers"""
-
+# converts labels into numerical representations for machine learning models that use numerical targets
 num_vals = list(map(ord, df_cleaned["label"]))
 df_cleaned["encoded_labels"] = num_vals
 print(df_cleaned[["label", "encoded_labels"]].head())

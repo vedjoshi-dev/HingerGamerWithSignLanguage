@@ -43,7 +43,7 @@ This may help distinguish between gestures more effectively than using a single 
 
 Class Distribution
 ![Class Distribution Across 26 Gestures](images/Class_Distribution_Bar.png)
-This bar chart shows the class distribution and how many samples are in each class. The maximum difference between classes is 1 samples.
+This bar chart shows the class distribution and how many samples are in each class. The maximum difference between classes is 1 sample.
 Although having more samples in one class means that the training model will have bias towards the class with more samples, a difference of 1 is too small to make
 any modifications to the class distribution
 
