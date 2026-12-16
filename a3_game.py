@@ -1,5 +1,15 @@
-#(Group name:B14, 100464097)
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Hinger Project
+Coursework 001 for: CMP-7058A Artificial Intelligence
 
+Includes a Game class for Task 3
+
+@author: B14 (100464097, 100484344, 100436763, 100434904)
+@date:   16/12/2026
+
+"""
 import time
 from a1_state import State
 from a2_agent import Agent
@@ -181,5 +191,25 @@ def playYourself():
 
     print("Result:", result)
 
+#Compares the three agent modes on one board
+def compareModes():
+    state = State([
+        [1, 1, 0, 0, 1],
+        [1, 1, 0, 0, 0],
+        [0, 0, 1, 1, 1],
+        [0, 0, 0, 1, 1],
+        [0, 0, 0, 0, 1]
+    ])
+    agent = Agent("Compare")
+
+    for mode in ["minimax", "alphabeta", "mcts"]:
+        agent.nodes = 0
+        startTime = time.time()
+        move = agent.next_move(state, mode)
+        timeTaken = time.time() - startTime
+
+        print(mode, "chose", move, "| nodes:", agent.nodes, "| time:", round(timeTaken, 3), "seconds")
+
 if __name__ == "__main__":
     tester()
+    compareModes()

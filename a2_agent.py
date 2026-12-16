@@ -1,4 +1,15 @@
-#(Group name:B14, 100464097)
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Hinger Project
+Coursework 001 for: CMP-7058A Artificial Intelligence
+
+Includes a Agent class for Task 2
+
+@author: B14 (100464097, 100484344, 100436763, 100434904)
+@date:   16/12/2026
+
+"""
 
 import math
 import random
@@ -32,6 +43,7 @@ class Agent:
         self.modes = ['minimax', 'alphabeta', 'mcts']
         self.depth = 3
         self.mcts_iterations = 450
+        self.nodes = 0
     
     def __str__(self):
         return f"{self.name}, your mode is: {self.modes}"
@@ -57,6 +69,7 @@ class Agent:
         return best_letter
 
     def search(self, state, depth, alpha, beta, maximising, prune):
+        self.nodes += 1
         moves = self.moves(state)
         if depth == 0 or not moves: 
          return 0 

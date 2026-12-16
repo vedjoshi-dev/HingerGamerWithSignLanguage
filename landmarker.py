@@ -1,3 +1,16 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Hinger Project
+Coursework 001 for: CMP-7058A Artificial Intelligence
+
+Includes MediaPipe process for task 5
+
+@author: B14 (100464097, 100484344, 100436763, 100434904)
+@date:   16/12/2026
+
+"""
+
 import mediapipe as mp
 from mediapipe.tasks import python 
 from mediapipe.tasks.python import vision

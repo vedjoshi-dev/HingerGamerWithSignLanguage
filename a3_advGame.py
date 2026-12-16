@@ -1,4 +1,15 @@
-#(Group name:B14, 100464097, 100434904)
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Hinger Project
+Coursework 001 for: CMP-7058A Artificial Intelligence
+
+Includes the advanced game file for task 8
+
+@author: B14 (100464097, 100484344, 100436763, 100434904)
+@date:   16/12/2026
+
+"""
 
 import time
 import pickle
@@ -25,8 +36,8 @@ options = vision.HandLandmarkerOptions(
 landmarker = vision.HandLandmarker.create_from_options(options)
 
 def load_photo(filename):
-    """Loads a photo from the Photos folder, returns None if it cannot be opened"""
-    path = FOLDER / "Photos" / filename
+    #Loads a photo from the Photos folder, returns None if it cannot be opened
+    path = Path("Photos") / filename
     if not path.is_file():
         print("Could not find that photo")
         return None
@@ -37,7 +48,7 @@ def load_photo(filename):
         return None
 
 def recognise(image):
-    """Returns the letter for the hand in the image, or None if no hand is found"""
+    #Returns the letter for the hand in the image, or None if no hand is found"""
     result = landmarker.detect(image)
     if not result.hand_landmarks:
         print("No hand found")
@@ -50,7 +61,7 @@ def recognise(image):
     return chr(int(label))
 
 def get_move():
-    """Gets the human move from a stored test image, then asks them to confirm"""
+    #Gets the human move from a stored test image, then asks them to confirm"""
     while True:
         filename = input("Photo filename (e.g. Ved/num_A/num_photo.jpg): ").strip()
         image = load_photo(filename)
@@ -92,7 +103,11 @@ def play(state, agentA, agentB):
         print(state)
 
         startTime = time.time()
-        move = get_move() if player is None else player.next_move(state)
+        if player is None:
+            move = get_move()
+        else: 
+            player.next_move(state)
+            
         timeUsed[currentPlayer] += time.time() - startTime
 
         #If its an illegal move than the other player wins!

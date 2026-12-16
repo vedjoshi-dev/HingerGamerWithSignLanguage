@@ -1,4 +1,15 @@
-#Task 6 – Sign Language Hand Landmark Data Analysis
+
+"""
+Hinger Project
+Coursework 001 for: CMP-7058A Artificial Intelligence
+
+Includes findings from task6
+
+@author: B14 (100464097, 100484344, 100436763, 100434904)
+@date:   16/12/2026
+
+"""
+Task 6 – Sign Language Hand Landmark Data Analysis
 
 Overview
 
