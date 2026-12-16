@@ -106,7 +106,7 @@ def play(state, agentA, agentB):
         if player is None:
             move = get_move()
         else: 
-            player.next_move(state)
+            move = player.next_move(state)
             
         timeUsed[currentPlayer] += time.time() - startTime
 

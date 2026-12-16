@@ -15,7 +15,7 @@ FEATURE_NAMES = list(FINGERTIPS)
 def add_features(values):
     """Takes the 63 landmark values and returns them with the 5 wrist distances added"""
     wrist = values[0:3]
-    distances = math.dist(wrist, values[tip * 3:tip * 3 + 3]) 
+    distances = [math.dist(wrist, values[tip * 3:tip * 3 + 3]) for tip in FINGERTIPS.values()]
     for tip in FINGERTIPS.values():
         result = list(values) + distances
     return result
